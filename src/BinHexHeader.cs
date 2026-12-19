@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using BinHexReader.Utilities;
+using MacTypes;
 
 namespace BinHexReader;
 
@@ -21,14 +22,9 @@ public readonly struct BinHexHeader
     public const int MinimumSize = 1 + FixedSize;
 
     /// <summary>
-    /// Gets the length of the file name in bytes, 1 to 63.
+    /// Gets the file name: up to 63 bytes of Mac OS Roman text, with the length byte that starts the header.
     /// </summary>
-    public byte FileNameLength { get; }
-
-    /// <summary>
-    /// Gets the file name, in Mac OS Roman.
-    /// </summary>
-    public String63 FileName { get; }
+    public Str63 FileName { get; }
 
     /// <summary>
     /// Gets the version byte after the name, always 0.
@@ -38,12 +34,12 @@ public readonly struct BinHexHeader
     /// <summary>
     /// Gets the file type, such as <c>TEXT</c>.
     /// </summary>
-    public String4 FileType { get; }
+    public FourCharCode FileType { get; }
 
     /// <summary>
     /// Gets the file's creator, such as <c>ttxt</c>.
     /// </summary>
-    public String4 Creator { get; }
+    public FourCharCode Creator { get; }
 
     /// <summary>
     /// Gets the Finder flags.
@@ -73,7 +69,7 @@ public readonly struct BinHexHeader
     /// <summary>
     /// Gets the size of the header in bytes, with its name and CRC.
     /// </summary>
-    public int Size => 1 + FileNameLength + FixedSize;
+    public int Size => 1 + FileName.Length + FixedSize;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BinHexHeader"/> struct from decoded bytes that start with a header.
@@ -87,26 +83,26 @@ public readonly struct BinHexHeader
             throw new ArgumentException("Invalid BinHex header: it is too short.", nameof(data));
         }
 
-        FileNameLength = data[0];
-        if (FileNameLength > String63.Size)
+        int nameLength = data[0];
+        if (nameLength > Str63.Capacity)
         {
-            throw new ArgumentException($"Invalid BinHex header: the file name is longer than {String63.Size} bytes.", nameof(data));
+            throw new ArgumentException($"Invalid BinHex header: the file name is longer than {Str63.Capacity} bytes.", nameof(data));
         }
 
-        if (data.Length < Size)
+        if (data.Length < 1 + nameLength + FixedSize)
         {
             throw new ArgumentException("Invalid BinHex header: it is too short.", nameof(data));
         }
 
-        int offset = 1;
-        FileName = new String63(data.Slice(offset, FileNameLength));
-        offset += FileNameLength;
+        // The length byte and the text only, so the bytes after the name in the string are 0.
+        int offset = 1 + nameLength;
+        FileName = new Str63(data[..offset]);
         Version = data[offset];
         offset += 1;
-        FileType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
-        Creator = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        FileType = new FourCharCode(data[offset..]);
+        offset += FourCharCode.Size;
+        Creator = new FourCharCode(data[offset..]);
+        offset += FourCharCode.Size;
         FinderFlags = (FinderFlags)BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
         offset += 2;
         DataForkLength = BinaryPrimitives.ReadUInt32BigEndian(data[offset..]);

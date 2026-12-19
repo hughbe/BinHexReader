@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using BinHexReader.Utilities;
+using MacTypes;
 
 namespace BinHexReader;
 
@@ -105,8 +106,8 @@ public sealed class BinHexFile
             int length = Decode(encoded, decoded);
             var runs = new RunLengthReader(decoded.AsSpan(0, length));
 
-            Span<byte> header = stackalloc byte[1 + String63.Size + BinHexHeader.FixedSize];
-            if (runs.Read(header[..1]) < 1 || header[0] > String63.Size)
+            Span<byte> header = stackalloc byte[1 + Str63.Capacity + BinHexHeader.FixedSize];
+            if (runs.Read(header[..1]) < 1 || header[0] > Str63.Capacity)
             {
                 throw new ArgumentException("Invalid BinHex file: the header is not valid.", nameof(text));
             }
