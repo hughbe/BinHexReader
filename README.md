@@ -14,8 +14,8 @@ email and Usenet, which carry only text. It was the usual way to send Mac files 
 - Tells BinHex from other data with `BinHexFile.IsBinHex`, without throwing
 - Decodes eight characters at a time, and computes the CRCs with `System.IO.Hashing`, which uses carry-less
   multiplication where the processor has it
-- Decodes names with [MacOSRoman](https://github.com/hughbe/MacOSRoman), and depends on nothing else but
-  `System.IO.Hashing`
+- Reads the name, type and creator as [MacTypes](https://github.com/hughbe/MacTypes) types, and depends on nothing else
+  but MacTypes and `System.IO.Hashing`
 
 ## Installation
 
@@ -87,11 +87,10 @@ The header is the first part of the decoded bytes. Its size depends on the lengt
 
 | Size | Property | Description |
 |-----:|----------|-------------|
-| 1 | `FileNameLength` | 1 to 63. |
-| n | `FileName` | Mac OS Roman. |
+| 1 + n | `FileName` | A `Str63`: a length byte, 1 to 63, then the name in Mac OS Roman. |
 | 1 | `Version` | Always 0. |
-| 4 | `FileType` | Such as `TEXT`. |
-| 4 | `Creator` | Such as `ttxt`. |
+| 4 | `FileType` | A `FourCharCode`, such as `TEXT`. |
+| 4 | `Creator` | A `FourCharCode`, such as `ttxt`. |
 | 2 | `FinderFlags` | |
 | 4 | `DataForkLength` | |
 | 4 | `ResourceForkLength` | |
@@ -105,8 +104,10 @@ CRC follow the data fork.
 | Type | Description |
 |------|-------------|
 | `FinderFlags` | The Finder flags, with `GetColor()` for the label colour. |
-| `String4`, `String63` | A four-character code and a Mac OS Roman name, stored inline without allocating. |
 | `Crc16` | CRC-16/XMODEM, computed with `System.IO.Hashing`. |
+
+The file name and the four-character codes use the types of [MacTypes](https://github.com/hughbe/MacTypes), `Str63`
+and `FourCharCode`, which are stored inline without allocating.
 
 ## Format
 

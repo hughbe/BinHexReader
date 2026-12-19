@@ -32,7 +32,8 @@ public class BinHexFileTests
             Assert.Equal(type, header.FileType.ToString());
             Assert.Equal(creator, (string)header.Creator);
             Assert.Equal(0, header.Version);
-            Assert.Equal(Encoding.Latin1.GetByteCount(name), header.FileNameLength);
+            Assert.Equal(Encoding.Latin1.GetByteCount(name), header.FileName.Length);
+            Assert.Equal(1 + header.FileName.Length + BinHexHeader.FixedSize, header.Size);
             Assert.Equal(expected: Expected(source, "data").Length, actual: (int)header.DataForkLength);
             Assert.Equal(Expected(source, "data"), file.DataFork.ToArray());
             Assert.Equal(Expected(source, "rsrc"), file.ResourceFork.ToArray());
