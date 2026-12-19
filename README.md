@@ -14,7 +14,8 @@ email and Usenet, which carry only text. It was the usual way to send Mac files 
 - Tells BinHex from other data with `BinHexFile.IsBinHex`, without throwing
 - Decodes eight characters at a time, and computes the CRCs with `System.IO.Hashing`, which uses carry-less
   multiplication where the processor has it
-- Depends on nothing but `System.IO.Hashing`
+- Decodes names with [MacOSRoman](https://github.com/hughbe/MacOSRoman), and depends on nothing else but
+  `System.IO.Hashing`
 
 ## Installation
 
@@ -105,7 +106,6 @@ CRC follow the data fork.
 |------|-------------|
 | `FinderFlags` | The Finder flags, with `GetColor()` for the label colour. |
 | `String4`, `String63` | A four-character code and a Mac OS Roman name, stored inline without allocating. |
-| `MacRoman` | Decodes Mac OS Roman. |
 | `Crc16` | CRC-16/XMODEM, computed with `System.IO.Hashing`. |
 
 ## Format
