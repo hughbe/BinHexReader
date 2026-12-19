@@ -55,11 +55,11 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
-    # Install the .NET SDK. The projects target net9.0.
+    # Install the .NET SDK. The projects target net10.0.
     - name: Install .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 10.0.x
 
     # Restore everything in the solution: the library, tests, dumper and benchmarks.
     - name: Restore

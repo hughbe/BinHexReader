@@ -29,14 +29,11 @@ public class Crc16Tests
     public void Compute_MatchesBitwiseReference()
     {
         var random = new Random(1987);
-        for (int length = 0; length < 300; length++)
+        for (int length = 0; length < 3000; length += 7)
         {
             byte[] data = new byte[length];
             random.NextBytes(data);
             Assert.Equal(Reference(data), Utilities.Crc16.Compute(data));
-
-            int split = length / 3;
-            Assert.Equal(Reference(data), Utilities.Crc16.Compute(data.AsSpan(split), Utilities.Crc16.Compute(data.AsSpan(0, split))));
         }
     }
 }

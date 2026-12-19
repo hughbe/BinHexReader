@@ -12,8 +12,9 @@ email and Usenet, which carry only text. It was the usual way to send Mac files 
 - Finds the data after mail headers or other text, with or without the "(This file must be converted with BinHex 4.0)"
   line, and with any line endings
 - Tells BinHex from other data with `BinHexFile.IsBinHex`, without throwing
-- Decodes eight characters at a time and computes the CRCs eight bytes at a time
-- No dependencies beyond .NET
+- Decodes eight characters at a time, and computes the CRCs with `System.IO.Hashing`, which uses carry-less
+  multiplication where the processor has it
+- Depends on nothing but `System.IO.Hashing`
 
 ## Installation
 
@@ -105,7 +106,7 @@ CRC follow the data fork.
 | `FinderFlags` | The Finder flags, with `GetColor()` for the label colour. |
 | `String4`, `String63` | A four-character code and a Mac OS Roman name, stored inline without allocating. |
 | `MacRoman` | Decodes Mac OS Roman. |
-| `Crc16` | CRC-16/XMODEM, computed eight bytes at a time. |
+| `Crc16` | CRC-16/XMODEM, computed with `System.IO.Hashing`. |
 
 ## Format
 
@@ -142,15 +143,15 @@ and the resource fork beside it with `.rsrc` added to its name.
 dotnet run --project benchmarks -c Release
 ```
 
-Results on an Apple M4 with .NET 10, measured while the machine was heavily loaded (load average above 40), so an idle
+Results on an Apple M4 with .NET 10, measured while the machine was heavily loaded (load average around 30), so an idle
 machine runs faster:
 
 | Benchmark | Mean | Allocated |
 |-----------|-----:|----------:|
-| Decode Expenses (19.5 KB of text, with runs) | 53.6 µs | 15,488 B |
-| Decode Expenses without runs (20.9 KB of text) | 38.1 µs | 15,488 B |
-| Decode Runs (461 bytes of text) | 1.8 µs | 976 B |
-| Detect BinHex | 14 ns | 0 B |
+| Decode Expenses (19.5 KB of text, with runs) | 24.7 µs | 15,488 B |
+| Decode Expenses without runs (20.9 KB of text) | 14.6 µs | 15,488 B |
+| Decode Runs (461 bytes of text) | 596 ns | 976 B |
+| Detect BinHex | 7 ns | 0 B |
 
 ## Tests
 
@@ -161,7 +162,7 @@ ends lines with a carriage return alone.
 
 ## Requirements
 
-- .NET 9.0 or later
+- .NET 10.0 or later
 
 ## License
 
