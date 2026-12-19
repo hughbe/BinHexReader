@@ -164,6 +164,18 @@ ends lines with a carriage return alone.
 
 - .NET 10.0 or later
 
+## Releasing
+
+Pushing a version tag such as `v1.0.1` runs `.github/workflows/release.yml`. It builds and tests the library, packs
+it with the tag's version, and publishes the package and its symbols to NuGet with Trusted Publishing, so no API key
+is stored. It needs a Trusted Publishing policy on nuget.org for this repository and `release.yml`, and the
+repository secret `NUGET_USER` set to the nuget.org account name.
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details.
